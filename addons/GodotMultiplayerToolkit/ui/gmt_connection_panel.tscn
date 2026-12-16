@@ -1,0 +1,111 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/GodotMultiplayerToolkit/ui/gmt_connection_panel.gd" id="1_panel"]
+
+[node name="GMTConnectionPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(360, 0)
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "Multiplayer Session"
+horizontal_alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Margin/VBox/NameRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Name"
+
+[node name="PlayerNameInput" type="LineEdit" parent="Margin/VBox/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Player"
+
+[node name="HostRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="HostLabel" type="Label" parent="Margin/VBox/HostRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Address"
+
+[node name="HostInput" type="LineEdit" parent="Margin/VBox/HostRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1 or wss://example.com"
+
+[node name="PortRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="PortLabel" type="Label" parent="Margin/VBox/PortRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Port"
+
+[node name="PortInput" type="LineEdit" parent="Margin/VBox/PortRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "9001"
+placeholder_text = "9001"
+
+[node name="TransportRow" type="HBoxContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TransportLabel" type="Label" parent="Margin/VBox/TransportRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Transport"
+
+[node name="TransportSelect" type="OptionButton" parent="Margin/VBox/TransportRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostButton" type="Button" parent="Margin/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Host"
+
+[node name="JoinButton" type="Button" parent="Margin/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Join"
+
+[node name="DisconnectButton" type="Button" parent="Margin/VBox/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Disconnect"
+
+[node name="StatusLabel" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ready to connect."
+autowrap_mode = 3
+horizontal_alignment = 1

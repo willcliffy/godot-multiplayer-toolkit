@@ -1,0 +1,16 @@
+[Unit]
+Description=WebRTC Signaling Service (<APP_NAME>)
+After=network.target
+
+[Service]
+Type=exec
+DynamicUser=yes
+EnvironmentFile=/etc/<APP_NAME>/signaling.env
+LoadCredential=turn-secret:/etc/<APP_NAME>/turn-secret
+LoadCredential=invite-token:/etc/<APP_NAME>/invite-token
+ExecStart=/opt/<APP_NAME>/signaling/gmt-signaling -listen 127.0.0.1:8080 -turn-url ${GMT_TURN_URL}
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
