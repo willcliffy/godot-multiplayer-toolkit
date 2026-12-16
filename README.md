@@ -14,6 +14,7 @@ Whether you are prototyping a weekend co-op game, setting up a headless dedicate
 | [`demos/`](demos/) | Launcher + two 3D demos: [Dedicated / Listen Server](demos/dedicated_server/) and [P2P WebRTC + TURN](demos/p2p_webrtc/). |
 | [`signaling/`](signaling/) | Tiny Go WebSocket signaling server for WebRTC room codes and time-limited `coturn` TURN credentials. |
 | [`deploy/`](deploy/) | Platform- and host-agnostic GDScript CLI (`deploy.gd`) + Ubuntu/Caddy/systemd/coturn bootstrap (`templates/setup.sh`). |
+| [`containers/`](containers/) | Local multi-arch `Containerfile`s (`server`, `signaling`, `web`), `Caddyfile`, dev `coturn` config, and [`compose.yml`](compose.yml). |
 | [`docs/`](docs/) | Practical guides for picking a topology, dedicated servers, and WebRTC P2P + TURN. |
 | [`tests/`](tests/) | Automated headless Godot test suite (`tests/run_tests.gd`). |
 

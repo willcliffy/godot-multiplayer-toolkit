@@ -47,4 +47,4 @@ This guide covers `GMTP2PSession`, the Go `signaling/` service, and `coturn` NAT
 When exported to **Web**:
 - `GMTP2PSession` automatically connects to `wss://<page-host>/signal` (or `ws://` on HTTP).
 - Opening `https://your-domain.com/#invite=<token>` automatically forwards `<token>` as the signaling invite.
-- See [Deploy Guide](../deploy/README.md) to deploy the Web export + signaling + `coturn` to any Ubuntu server.
+- See [Deploy Guide](../deploy/README.md) to deploy the Web export + signaling + `coturn` to any Ubuntu server, or [Containers Guide](../containers/README.md) (`docker compose --profile p2p-turn up --build`) to test signaling + `coturn` locally in containers.

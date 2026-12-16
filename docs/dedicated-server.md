@@ -46,3 +46,6 @@ godot --path . -- --local-server-override --transport=enet
 
 ## Persistent Scene Pattern
 If your game switches between levels (`Lobby` → `Arena`), make `GMTNetwork` and `GMTPlayerRoster` **Autoloads** (or keep them in a root `Main` node while swapping children inside a `World` node) so changing scenes does not trigger `_exit_tree()` and drop active connections.
+
+## Running in Containers
+To export and run the dedicated server and Web client locally via Docker or Podman instead of a bare VPS, see [Containers Guide](../containers/README.md) (`docker compose --profile dedicated up --build`).
