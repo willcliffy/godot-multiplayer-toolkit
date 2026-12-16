@@ -1,0 +1,12 @@
+# Copy this file to deploy/deploy.cfg (gitignored) and fill in your server details.
+# CLI flags passed after `--` override values in this file.
+
+[deploy]
+host="root@203.0.113.10"
+domain="game.example.com"
+mode="dedicated"          # dedicated | p2p | both | web
+app_name="godot-mp"
+dedicated_port=9001
+web_preset="Web"
+linux_preset="Linux"
+sudo=false

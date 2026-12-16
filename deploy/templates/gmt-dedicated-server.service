@@ -1,0 +1,14 @@
+[Unit]
+Description=Godot Dedicated Game Server (<APP_NAME>)
+After=network.target
+
+[Service]
+Type=simple
+User=gameserver
+WorkingDirectory=/opt/<APP_NAME>/server
+ExecStart=/opt/<APP_NAME>/server/gameserver.x86_64 --headless -- --server --port=<PORT>
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

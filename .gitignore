@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Local deploy configuration (contains your server host/domain)
+deploy/deploy.cfg
+
+# Optional native WebRTC GDExtension binaries (installed separately per platform)
+addons/webrtc_native/

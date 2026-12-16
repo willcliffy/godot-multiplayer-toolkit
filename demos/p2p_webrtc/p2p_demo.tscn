@@ -1,0 +1,247 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://demos/p2p_webrtc/p2p_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://addons/GodotMultiplayerToolkit/gmt_p2p_session.gd" id="2_p2p"]
+[ext_resource type="Script" path="res://addons/GodotMultiplayerToolkit/gmt_player_roster.gd" id="3_roster"]
+[ext_resource type="Texture2D" path="res://demos/shared/checker_4x4.png" id="4_checker"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p2p"]
+sky_horizon_color = Color(0.662, 0.672, 0.687, 1)
+ground_horizon_color = Color(0.662, 0.672, 0.687, 1)
+
+[sub_resource type="Sky" id="Sky_p2p"]
+sky_material = SubResource("ProceduralSkyMaterial_p2p")
+
+[sub_resource type="Environment" id="Environment_p2p"]
+background_mode = 2
+sky = SubResource("Sky_p2p")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_texture = ExtResource("4_checker")
+uv1_triplanar = true
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(50, 50)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ground"]
+points = PackedVector3Array(-25, 0, -25, -25, 0, 25, 25, 0, -25, 25, 0, 25)
+
+[node name="P2PDemo" type="Node"]
+script = ExtResource("1_demo")
+
+[node name="GMTP2PSession" type="Node" parent="."]
+script = ExtResource("2_p2p")
+stun_servers = PackedStringArray("stun:stun.l.google.com:19302")
+
+[node name="GMTPlayerRoster" type="Node" parent="."]
+script = ExtResource("3_roster")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Players" type="Node3D" parent="World"]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("Environment_p2p")
+
+[node name="Sun" type="DirectionalLight3D" parent="World/Environment"]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.5, 0.86602545, -0.5, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="World"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="World/Ground"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Ground/StaticBody3D"]
+shape = SubResource("ConvexPolygonShape3D_ground")
+
+[node name="PreviewCamera" type="Camera3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 7, 13)
+
+[node name="DemoUI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LobbyBackdrop" type="CenterContainer" parent="DemoUI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LobbyPanel" type="PanelContainer" parent="DemoUI/LobbyBackdrop"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+layout_mode = 2
+text = "P2P WebRTC + TURN Demo"
+horizontal_alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/NameRow"]
+custom_minimum_size = Vector2(105, 0)
+layout_mode = 2
+text = "Name"
+
+[node name="PlayerNameInput" type="LineEdit" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Player"
+
+[node name="SignalRow" type="HBoxContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/SignalRow"]
+custom_minimum_size = Vector2(105, 0)
+layout_mode = 2
+text = "Signaling URL"
+
+[node name="SignalUrlInput" type="LineEdit" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/SignalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ws://127.0.0.1:8080/signal"
+placeholder_text = "ws://127.0.0.1:8080/signal"
+
+[node name="InviteRow" type="HBoxContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/InviteRow"]
+custom_minimum_size = Vector2(105, 0)
+layout_mode = 2
+text = "Invite Token"
+
+[node name="InviteInput" type="LineEdit" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/InviteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Optional (required if TURN invite-gated)"
+
+[node name="CodeRow" type="HBoxContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/CodeRow"]
+custom_minimum_size = Vector2(105, 0)
+layout_mode = 2
+text = "Room Code"
+
+[node name="RoomCodeInput" type="LineEdit" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/CodeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "8-char code to join (e.g. ABCDEFGH)"
+
+[node name="Actions" type="HBoxContainer" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CreateRoomButton" type="Button" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Create Room"
+
+[node name="JoinRoomButton" type="Button" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Join Room"
+
+[node name="LobbyStatusLabel" type="Label" parent="DemoUI/LobbyBackdrop/LobbyPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Run `go run .` in signaling/ to test locally."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="HUD" type="PanelContainer" parent="DemoUI"]
+visible = false
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 330.0
+offset_bottom = 220.0
+
+[node name="Margin" type="MarginContainer" parent="DemoUI/HUD"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="DemoUI/HUD/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HudRoomLabel" type="Label" parent="DemoUI/HUD/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Room Code: -"
+
+[node name="HudStatusLabel" type="Label" parent="DemoUI/HUD/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Connecting…"
+
+[node name="HudPeersLabel" type="Label" parent="DemoUI/HUD/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mesh Peers:"
+
+[node name="ControlsHint" type="Label" parent="DemoUI/HUD/Margin/VBox"]
+layout_mode = 2
+text = "Move: WASD / Arrows | Jump: Space"
+
+[node name="Buttons" type="HBoxContainer" parent="DemoUI/HUD/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CopyCodeButton" type="Button" parent="DemoUI/HUD/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Copy Code"
+
+[node name="LeaveRoomButton" type="Button" parent="DemoUI/HUD/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Leave Room"
+
+[node name="BackButton" type="Button" parent="DemoUI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -156.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 48.0
+grow_horizontal = 0
+text = "Back to Demos"
