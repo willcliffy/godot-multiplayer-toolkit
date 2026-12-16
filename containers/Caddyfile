@@ -1,0 +1,23 @@
+{$SITE_ADDRESS::8080} {
+	header {
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle /signal {
+		reverse_proxy {$SIGNALING_UPSTREAM:signaling:8080}
+	}
+
+	handle /ws {
+		reverse_proxy {$SERVER_UPSTREAM:server:9001}
+	}
+
+	handle {
+		root * /srv
+		file_server
+	}
+}

@@ -1,0 +1,8 @@
+.git/
+.godot/
+addons/webrtc_native/
+deploy/
+docs/
+tests/
+*.md
+!README.md

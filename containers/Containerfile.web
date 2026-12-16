@@ -1,0 +1,47 @@
+# Multi-stage Godot Web export served by caddy:2-alpine with COOP/COEP headers.
+#
+# Example:
+#   docker build -f containers/Containerfile.web -t godot-mp-web .
+
+FROM debian:bookworm-slim AS exporter
+
+ARG GODOT_VERSION=4.7.2
+ARG TARGETARCH
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    libfontconfig1 \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+        amd64) GODOT_ARCH="x86_64" ;; \
+        arm64) GODOT_ARCH="arm64" ;; \
+        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    BASE_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"; \
+    curl -fsSL "${BASE_URL}/Godot_v${GODOT_VERSION}-stable_linux.${GODOT_ARCH}.zip" -o /tmp/godot.zip; \
+    unzip -q /tmp/godot.zip -d /tmp/godot-bin; \
+    mv "/tmp/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.${GODOT_ARCH}" /usr/local/bin/godot; \
+    chmod +x /usr/local/bin/godot; \
+    TEMPLATE_DIR="/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable"; \
+    mkdir -p "${TEMPLATE_DIR}"; \
+    curl -fsSL "${BASE_URL}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o /tmp/templates.tpz; \
+    unzip -q -j /tmp/templates.tpz "templates/web_*.zip" -d "${TEMPLATE_DIR}"; \
+    rm -rf /tmp/godot.zip /tmp/godot-bin /tmp/templates.tpz
+
+WORKDIR /src
+COPY . .
+
+RUN mkdir -p /dist \
+    && (godot --headless --path /src --import || true) \
+    && godot --headless --path /src --export-release "Web" /dist/index.html
+
+FROM caddy:2-alpine
+
+COPY containers/Caddyfile /etc/caddy/Caddyfile
+COPY --from=exporter /dist /srv
+
+EXPOSE 8080/tcp

@@ -1,0 +1,67 @@
+# Multi-arch headless Godot dedicated server image.
+# Builds both the exported Linux binary and its .pck into a slim non-root runtime.
+#
+# Examples:
+#   docker build -f containers/Containerfile.server -t godot-mp-server .
+#   docker build -f containers/Containerfile.server --build-arg GODOT_VERSION=4.7.2 .
+
+FROM debian:bookworm-slim AS exporter
+
+ARG GODOT_VERSION=4.7.2
+ARG TARGETARCH
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    libfontconfig1 \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+        amd64) GODOT_ARCH="x86_64" ;; \
+        arm64) GODOT_ARCH="arm64" ;; \
+        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    BASE_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"; \
+    curl -fsSL "${BASE_URL}/Godot_v${GODOT_VERSION}-stable_linux.${GODOT_ARCH}.zip" -o /tmp/godot.zip; \
+    unzip -q /tmp/godot.zip -d /tmp/godot-bin; \
+    mv "/tmp/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.${GODOT_ARCH}" /usr/local/bin/godot; \
+    chmod +x /usr/local/bin/godot; \
+    TEMPLATE_DIR="/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable"; \
+    mkdir -p "${TEMPLATE_DIR}"; \
+    curl -fsSL "${BASE_URL}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o /tmp/templates.tpz; \
+    unzip -q -j /tmp/templates.tpz "templates/linux_release.${GODOT_ARCH}" -d "${TEMPLATE_DIR}"; \
+    rm -rf /tmp/godot.zip /tmp/godot-bin /tmp/templates.tpz
+
+WORKDIR /src
+COPY . .
+
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+        amd64) EXPORT_PRESET="Linux" ;; \
+        arm64) EXPORT_PRESET="Linux arm64" ;; \
+        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    mkdir -p /out; \
+    godot --headless --path /src --import || true; \
+    godot --headless --path /src --export-release "${EXPORT_PRESET}" /out/gameserver; \
+    chmod +x /out/gameserver
+
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libfontconfig1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system gameserver \
+    && useradd --system --gid gameserver --home-dir /app gameserver \
+    && install -d -o gameserver -g gameserver -m 0755 /app /app/.cache /app/.local
+
+WORKDIR /app
+COPY --from=exporter --chown=gameserver:gameserver /out/ /app/
+
+USER gameserver
+
+EXPOSE 9001/tcp 9001/udp
+ENTRYPOINT ["/app/gameserver", "--headless", "--", "--server"]

@@ -1,0 +1,25 @@
+# Static Go WebRTC signaling + TURN credential service on distroless nonroot.
+#
+# Example:
+#   docker build -f containers/Containerfile.signaling -t godot-mp-signaling .
+
+FROM --platform=$BUILDPLATFORM golang:1.23-alpine AS builder
+
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+
+WORKDIR /src
+COPY signaling/go.mod signaling/go.sum ./
+RUN go mod download
+
+COPY signaling/ ./
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags="-w -s" -o /out/gmt-signaling .
+
+FROM gcr.io/distroless/static-debian12:nonroot
+
+COPY --from=builder /out/gmt-signaling /gmt-signaling
+
+EXPOSE 8080/tcp
+ENTRYPOINT ["/gmt-signaling"]
+CMD ["-listen", "0.0.0.0:8080"]

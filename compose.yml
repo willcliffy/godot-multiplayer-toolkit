@@ -1,0 +1,66 @@
+# Local Docker / Podman Compose stacks for Godot Multiplayer Toolkit.
+# Pick a profile:
+#   docker compose --profile dedicated up --build
+#   docker compose --profile p2p up --build
+#   docker compose --profile p2p-turn up --build
+
+services:
+  server:
+    profiles: ["dedicated"]
+    build:
+      context: .
+      dockerfile: containers/Containerfile.server
+    ports:
+      - "9001:9001/tcp"
+      - "9001:9001/udp"
+
+  signaling:
+    profiles: ["p2p"]
+    build:
+      context: .
+      dockerfile: containers/Containerfile.signaling
+    ports:
+      - "8081:8080/tcp"
+
+  coturn:
+    profiles: ["p2p-turn"]
+    image: coturn/coturn:4.6-alpine
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+    volumes:
+      - ./containers/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "49160-49175:49160-49175/udp"
+
+  signaling-turn:
+    profiles: ["p2p-turn"]
+    build:
+      context: .
+      dockerfile: containers/Containerfile.signaling
+    depends_on:
+      - coturn
+    networks:
+      default:
+        aliases:
+          - signaling
+    environment:
+      CREDENTIALS_DIRECTORY: /run/credentials
+    volumes:
+      - ./containers/dev-credentials:/run/credentials:ro
+    command:
+      - "-listen"
+      - "0.0.0.0:8080"
+      - "-turn-url"
+      - "turn:127.0.0.1:3478"
+      - "-require-invite=false"
+    ports:
+      - "8081:8080/tcp"
+
+  web:
+    profiles: ["dedicated", "p2p", "p2p-turn"]
+    build:
+      context: .
+      dockerfile: containers/Containerfile.web
+    ports:
+      - "8080:8080/tcp"
